@@ -66,4 +66,4 @@ Access the dashboard at: **http://localhost:5001**
 ---
 
 ## 📜 License
-MIT License - Developed by [Y2kz](https://github.com/Y2kz)
+GNU LGPL v3 - Developed by [Y2kz](https://github.com/Y2kz)
