@@ -1,15 +1,37 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
 .env
 .venv
 env/
 venv/
 ENV/
+
+# Databases and Config (Local data)
 data/*.db
 data/*.json
+
+# Logs
 *.log
+
+# OS
 .DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Web/Build
 node_modules/
 dist/
 build/

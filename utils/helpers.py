@@ -3,6 +3,8 @@ import json
 import os
 import time
 
+# Utility functions for external service communication (TradeWise Pro & OpenRouter)
+
 TRADEWISE_API_URL = os.getenv("TRADEWISE_PRO_API", "http://localhost:5000")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 

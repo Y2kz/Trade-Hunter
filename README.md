@@ -2,8 +2,6 @@
 
 **Trade Hunter** is a premium, AI-powered stock market analyzer and simulation trading dashboard. It connects to the **TradeWise Pro** engine to "hunt" for the highest conviction trades across ETFs and blue-chip stocks, providing a real-time paper trading experience with automated execution.
 
-![Trade Hunter Dashboard](https://raw.githubusercontent.com/Y2kz/Trade-Hunter/main/static/favicon.ico) *<!-- Placeholder for actual screenshot if available -->*
-
 ---
 
 ## ✨ Key Features
@@ -46,6 +44,7 @@ Create a `.env` file in the root:
 ```env
 OPENROUTER_API_KEY=your_key_here
 TRADEWISE_PRO_API=http://localhost:5000
+FLASK_DEBUG=0  # Set to 1 for development mode
 ```
 
 ### 3. Launch with Docker
@@ -57,11 +56,23 @@ Access the dashboard at: **http://localhost:5001**
 ---
 
 ## 📁 Project Structure
-*   `app.py`: Main Flask application and API endpoints.
-*   `utils/models.py`: Database schema for trades and wallet.
-*   `utils/helpers.py`: AI communication and price fetching logic.
-*   `static/`: Premium CSS designs and core UI logic.
-*   `templates/`: HTML structures.
+The project follows a modular factory pattern for better maintainability:
+
+- **`app.py`**: Entry point and Application Factory (`create_app`).
+- **`routes/`**: Flask Blueprints for logical routing:
+    - `main.py`: Core UI and index routes.
+    - `hunt.py`: AI-powered "hunting" and auto-pilot logic.
+    - `simulate.py`: Trading simulation and P&L tracking.
+    - `wallet.py`: Wallet balance and transaction management.
+- **`utils/`**: Shared core logic:
+    - `models.py`: Database schema for trades, user config, and wallet.
+    - `trade_logic.py`: Centralized execution logic for buys/sells and auto-exits.
+    - `db_utils.py`: Database initialization and safe migration logic.
+    - `helpers.py`: External API communication (TradeWise & AI).
+    - `state.py`: Shared global state flags.
+- **`static/`**: Premium CSS designs and core UI logic.
+- **`templates/`**: HTML structures.
+- **`data/`**: Persistent storage for SQLite database and configurations.
 
 ---
 
