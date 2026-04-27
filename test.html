@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeHunter AI | Smart Stock Selection</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <h1>TradeHunter AI</h1>
+                <div id="connectionStatus" class="status-indicator">
+                    <span id="refreshTimer" class="refresh-timer">Next: 00s</span>
+                    <span class="status-dot"></span>
+                    <span class="status-text">TradeWise: Checking...</span>
+                </div>
+            </div>
+            <p>Intelligent asset allocation powered by OpenRouter &amp; TradeWise Pro</p>
+            <div id="dailySummary" class="daily-summary">
+                <div class="summary-item">
+                    <span class="label">Date:</span>
+                    <span id="statDate" class="value">---</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Today's Trades:</span>
+                    <span id="statTrades" class="value">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Today's Profit:</span>
+                    <span id="statProfit" class="value">₹0.00</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="control-panel">
+            <div class="wallet-section">
+                <div class="wallet-balance">
+                    <span class="wallet-label">Simulation Wallet</span>
+                    <span id="walletValue" class="wallet-val">₹0.00</span>
+                </div>
+                <div class="wallet-actions">
+                    <input type="number" id="topupAmount" placeholder="₹ Amount" min="1">
+                    <button id="topupBtn" class="btn-sm btn-success">＋ Add</button>
+                    <button id="withdrawBtn" class="btn-sm btn-warning">－ Withdraw</button>
+                    <button id="resetWalletBtn" class="btn-sm btn-danger" title="Reset Wallet to 0">Reset</button>
+                </div>
+            </div>
+            <div class="control-actions">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoPilotToggle">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-label">Auto-Pilot Mode</span>
+                </label>
+                <button id="huntBtn" class="btn btn-primary">Hunt Best Deals</button>
+                <button id="stopHuntBtn" class="btn btn-danger" style="display: none;">Stop Hunt</button>
+                <button id="manageBtn" class="btn btn-secondary">Manage List</button>
+                <button id="historyBtn" class="btn btn-history">📋 History</button>
+            </div>
+        </div>
+
+        <div id="loadingStatus" class="loading-status" style="display: none;">
+            <div class="spinner-sm"></div>
+            <span id="loadingText">AI Analyzing Market...</span>
+        </div>
+
+        <!-- Paper Portfolio Section (Always visible) -->
+        <div class="card simulation-section" style="margin-bottom: 2rem;">
+            <div class="card-title" style="color: var(--accent-green);">
+                <span>🧪</span> Paper Portfolio (Simulation)
+                <div class="header-actions" style="margin-left: auto;">
+                    <button id="refreshPositions" class="btn-sm btn-secondary">Refresh P&L</button>
+                    <button id="clearSimBtn" class="btn-sm btn-danger">Clear History</button>
+                </div>
+            </div>
+            <div class="sim-table-container">
+                <table id="simTable">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Entry Price</th>
+                            <th>Quantity</th>
+                            <th>Current Price</th>
+                            <th>P&amp;L</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="simBody">
+                        <!-- Paper trades will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="dashboard" class="dashboard">
+            <!-- Market Status Card -->
+            <div class="card">
+                <div class="card-title">
+                    <span>📡</span> Market Status (ETFs)
+                </div>
+                <div id="etfList" class="asset-list">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>📈</span> Top Equities
+                </div>
+                <div id="stockList" class="asset-list">
+                    <!-- Dynamic Content -->
+                </div>
+            </div>
+
+            <div class="card ai-section">
+                <div class="card-title" style="color: var(--accent-purple);">
+                    <span>🤖</span> AI Allocation Strategy
+                </div>
+                <div id="aiStrategy" class="strategy-box">
+                    <!-- Dynamic Content -->
+                </div>
+                <div class="allocation-header">
+                    <h3>Suggested Portfolio</h3>
+                    <div class="header-actions">
+                        <button id="executeAllBtn" class="btn-sm btn-primary" style="display: none;">Execute All</button>
+                    </div>
+                </div>
+                <div id="allocationGrid" class="allocation-grid">
+                    <!-- Dynamic Content -->
+        </div>
+    </div>
+
+    <!-- Manage List Modal -->
+    <div id="manageModal" class="modal-overlay" style="display: none;">
+        <div class="card glass modal-content">
+            <div class="modal-header">
+                <h3>Manage Hunt List</h3>
+                <button id="closeManage" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="list-group">
+                    <label>ETFs (comma separated)</label>
+                    <textarea id="etfInput" rows="3"></textarea>
+                </div>
+                <div class="list-group">
+                    <label>Blue-chip Stocks (comma separated)</label>
+                    <textarea id="stockInput" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveListBtn" class="btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content history-modal-content">
+            <div class="modal-header">
+                <h3>📋 Transaction History</h3>
+                <button id="closeHistory" class="btn-close">&times;</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="history-tabs">
+                <button class="history-tab active" data-tab="buy-history" id="tab-buy">
+                    🟢 Buy History
+                </button>
+                <button class="history-tab" data-tab="sell-history" id="tab-sell">
+                    🔴 Sell History
+                </button>
+                <button class="history-tab" data-tab="wallet-history" id="tab-wallet">
+                    💰 Wallet Ledger
+                </button>
+            </div>
+
+            <!-- Buy History Tab -->
+            <div id="buy-history" class="history-tab-content active">
+                <div class="history-table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Buy Price</th>
+                                <th>Qty</th>
+                                <th>Total Cost</th>
+                                <th>Target</th>
+                                <th>Entry Time</th>
+                                <th>Status</th>
+                                <th>Note</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="buyHistoryBody">
+                            <tr><td colspan="9" class="empty-row">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sell History Tab -->
+            <div id="sell-history" class="history-tab-content">
+                <div class="history-table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Buy Price</th>
+                                <th>Sell Price</th>
+                                <th>Qty</th>
+                                <th>Net P&amp;L</th>
+                                <th>Charges</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                                <th>Note</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellHistoryBody">
+                            <tr><td colspan="10" class="empty-row">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Wallet History Tab -->
+            <div id="wallet-history" class="history-tab-content">
+                <div class="wallet-history-actions">
+                    <button id="addFundsHistoryBtn" class="btn-sm btn-success">+ Add Funds</button>
+                    <button id="withdrawFundsHistoryBtn" class="btn-sm btn-warning">− Withdraw</button>
+                </div>
+                <div class="history-table-wrap">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Note</th>
+                                <th>Timestamp</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="walletHistoryBody">
+                            <tr><td colspan="5" class="empty-row">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Trade Modal -->
+    <div id="editTradeModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content edit-modal-content">
+            <div class="modal-header">
+                <h3>✏️ Edit Trade</h3>
+                <button id="closeEditTrade" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editTradeId">
+                <input type="hidden" id="editTradeStatus">
+                <div class="edit-form-grid">
+                    <div class="form-group">
+                        <label>Symbol</label>
+                        <input type="text" id="editSymbol" placeholder="e.g. RELIANCE">
+                    </div>
+                    <div class="form-group">
+                        <label>Buy Price (₹)</label>
+                        <input type="number" id="editBuyPrice" step="0.01" min="0">
+                    </div>
+                    <div class="form-group" id="editSellPriceGroup" style="display:none;">
+                        <label>Sell Price (₹)</label>
+                        <input type="number" id="editSellPrice" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="editQuantity" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Price (₹)</label>
+                        <input type="number" id="editTargetPrice" step="0.01" min="0">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Note</label>
+                        <input type="text" id="editNote" placeholder="Add a note (optional)">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveTradeEditBtn" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Wallet Transaction Modal -->
+    <div id="editWalletModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content edit-modal-content">
+            <div class="modal-header">
+                <h3>✏️ Edit Wallet Transaction</h3>
+                <button id="closeEditWallet" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editWalletId">
+                <div class="edit-form-grid">
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="editWalletAmount" step="0.01" min="0">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Note</label>
+                        <input type="text" id="editWalletNote" placeholder="Describe this transaction">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveWalletEditBtn" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallet Add/Withdraw Quick Modal -->
+    <div id="walletQuickModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content edit-modal-content">
+            <div class="modal-header">
+                <h3 id="walletQuickTitle">Add Funds</h3>
+                <button id="closeWalletQuick" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="walletQuickType">
+                <div class="edit-form-grid">
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input type="number" id="walletQuickAmount" step="0.01" min="1" placeholder="Enter amount">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Note</label>
+                        <input type="text" id="walletQuickNote" placeholder="e.g. Monthly deposit">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmWalletQuickBtn" class="btn btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Execution Success Toast -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content confirm-modal">
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage"></p>
+            <div class="modal-footer">
+                <button id="confirmCancel" class="btn btn-secondary">Cancel</button>
+                <button id="confirmAction" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

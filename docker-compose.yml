@@ -1,0 +1,28 @@
+services:
+  tradewise-pro:
+    build: ../Trading-helper
+    container_name: tradewise-pro
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../Trading-helper/data:/app/data
+    restart: unless-stopped
+
+  trade-hunter:
+    build: .
+    container_name: trade-hunter
+    ports:
+      - "5001:5001"
+    environment:
+      - TRADEWISE_PRO_API=http://tradewise-pro:5000
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - tradewise-pro
+    restart: unless-stopped
+
+networks:
+  default:
+    name: trade-network
